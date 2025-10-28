@@ -1,0 +1,45 @@
+<div class="card">
+    <h2>📈 Dashboard & Analytics</h2>
+    <p style="color: #666; margin: 10px 0 30px 0;">Thống kê và phân tích báo cáo theo thời gian</p>
+    
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+        <h3>📊 Báo cáo theo tháng (12 tháng gần nhất)</h3>
+        
+        <% if (monthlyData.length === 0) { %>
+            <p style="text-align: center; padding: 40px; color: #999;">
+                Chưa có dữ liệu thống kê
+            </p>
+        <% } else { %>
+            <table style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>Tháng</th>
+                        <th>Trạng thái</th>
+                        <th>Số lượng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% monthlyData.forEach(item => { %>
+                        <tr>
+                            <td><%= item.month %></td>
+                            <td>
+                                <span class="badge badge-<%= item.status %>">
+                                    <%= item.status === 'draft' ? 'Nháp' : 
+                                        item.status === 'pending' ? 'Đang xử lý' : 'Hoàn thành' %>
+                                </span>
+                            </td>
+                            <td><strong><%= item.count %></strong> báo cáo</td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        <% } %>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <p style="color: #666;">
+            💡 <strong>Gợi ý:</strong> Bạn có thể tích hợp thêm Chart.js hoặc các thư viện biểu đồ khác 
+            để hiển thị dữ liệu trực quan hơn.
+        </p>
+    </div>
+</div>

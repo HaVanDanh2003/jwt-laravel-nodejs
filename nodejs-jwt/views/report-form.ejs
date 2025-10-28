@@ -1,0 +1,76 @@
+<div class="card">
+    <h2>
+        <%= action==='create' ? '➕ Tạo báo cáo mới' : '✏️ Sửa báo cáo' %>
+    </h2>
+
+    <form action="/reports/<%= action === 'create' ? 'create' : report.id + '/edit' %>" method="POST">
+        <div class="form-group">
+            <label for="title">Tiêu đề *</label>
+            <input type="text" id="title" name="title" value="<%= report ? report.title : '' %>" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Mô tả</label>
+            <textarea id="description" name="description"><%= report ? report.description : '' %></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label for="status">Trạng thái</label>
+                <select id="status" name="status">
+                    <option value="draft" <%=report && report.status==='draft' ? 'selected' : '' %>>Nháp</option>
+                    <option value="pending" <%=report && report.status==='pending' ? 'selected' : '' %>>Đang xử lý
+                    </option>
+                    <option value="completed" <%=report && report.status==='completed' ? 'selected' : '' %>>Hoàn thành
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Độ ưu tiên</label>
+                <select id="priority" name="priority">
+                    <option value="low" <%=report && report.priority==='low' ? 'selected' : '' %>>Thấp</option>
+                    <option value="medium" <%=report && report.priority==='medium' ? 'selected' : '' %>>Trung bình
+                    </option>
+                    <option value="high" <%=report && report.priority==='high' ? 'selected' : '' %>>Cao</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="dueDate">Hạn hoàn thành (tùy chọn)</label>
+            <input type="date" id="dueDate" name="dueDate"
+                value="<%= report && report.dueDate ? new Date(report.dueDate).toISOString().split('T')[0] : '' %>">
+        </div>
+
+        <div class="form-group">
+            <label for="data">Dữ liệu JSON (tùy chọn)</label>
+            <textarea id="data" name="data"
+                placeholder='{"revenue": 100000, "expenses": 50000}'><%= report && report.data ? JSON.stringify(report.data, null, 2) : '' %></textarea>
+            <small style="color: #666;">Nhập dữ liệu dạng JSON để lưu thông tin bổ sung</small>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button type="submit" class="btn btn-success">
+                <%= action==='create' ? '✅ Tạo báo cáo' : '💾 Lưu thay đổi' %>
+            </button>
+            <a href="/reports" class="btn btn-secondary">❌ Hủy</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Validate JSON trước khi submit
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const dataField = document.getElementById('data');
+        if (dataField.value.trim()) {
+            try {
+                JSON.parse(dataField.value);
+            } catch (err) {
+                e.preventDefault();
+                alert('Dữ liệu JSON không hợp lệ!\n\n' + err.message);
+                dataField.focus();
+            }
+        }
+    });
+</script>

@@ -1,0 +1,121 @@
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>📝 Danh sách báo cáo (<%= totalCount %>)</h2>
+        <a href="/reports/create" class="btn btn-success">➕ Tạo báo cáo mới</a>
+    </div>
+    
+    <!-- Filter & Search -->
+    <form method="GET" style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <input type="text" name="search" placeholder="Tìm kiếm báo cáo..." 
+               value="<%= search %>" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+        
+        <select name="status" style="padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Tất cả trạng thái</option>
+            <option value="draft" <%= statusFilter === 'draft' ? 'selected' : '' %>>Nháp</option>
+            <option value="pending" <%= statusFilter === 'pending' ? 'selected' : '' %>>Đang xử lý</option>
+            <option value="completed" <%= statusFilter === 'completed' ? 'selected' : '' %>>Hoàn thành</option>
+        </select>
+        
+        <button type="submit" class="btn">🔍 Tìm kiếm</button>
+        <a href="/reports" class="btn btn-secondary">✖ Xóa lọc</a>
+    </form>
+    
+    <% if (typeof success !== 'undefined') { %>
+        <div class="alert alert-success">
+            <% if (success === 'created') { %>
+                ✅ Tạo báo cáo thành công!
+            <% } else if (success === 'updated') { %>
+                ✅ Cập nhật báo cáo thành công!
+            <% } else if (success === 'deleted') { %>
+                ✅ Xóa báo cáo thành công!
+            <% } %>
+        </div>
+    <% } %>
+    
+    <% if (reports.length === 0) { %>
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 100px; height: 100px; margin: 0 auto 20px; opacity: 0.3;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3>Không tìm thấy báo cáo nào</h3>
+            <p>
+                <% if (search || statusFilter) { %>
+                    Thử thay đổi bộ lọc hoặc tìm kiếm khác
+                <% } else { %>
+                    Hãy tạo báo cáo đầu tiên của bạn!
+                <% } %>
+            </p>
+            <a href="/reports/create" class="btn" style="margin-top: 20px;">Tạo báo cáo mới</a>
+        </div>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tiêu đề</th>
+                    <th>Trạng thái</th>
+                    <th>Độ ưu tiên</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% reports.forEach(report => { %>
+                    <tr>
+                        <td>#<%= report.id %></td>
+                        <td>
+                            <strong><%= report.title %></strong><br>
+                            <small style="color: #666;">
+                                <%= report.description ? report.description.substring(0, 60) + (report.description.length > 60 ? '...' : '') : 'Không có mô tả' %>
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge badge-<%= report.status %>">
+                                <%= report.status === 'draft' ? 'Nháp' : 
+                                    report.status === 'pending' ? 'Đang xử lý' : 'Hoàn thành' %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-<%= report.priority %>">
+                                <%= report.priority === 'low' ? 'Thấp' : 
+                                    report.priority === 'medium' ? 'Trung bình' : 'Cao' %>
+                            </span>
+                        </td>
+                        <td><%= new Date(report.createdAt).toLocaleDateString('vi-VN') %></td>
+                        <td>
+                            <a href="/reports/<%= report.id %>" class="btn" style="padding: 6px 12px; font-size: 12px;">👁 Xem</a>
+                            <a href="/reports/<%= report.id %>/edit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">✏️ Sửa</a>
+                            <form action="/reports/<%= report.id %>/delete" method="POST" style="display: inline;" 
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa báo cáo này?')">
+                                <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;">🗑 Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        <% if (totalPages > 1) { %>
+            <div class="pagination">
+                <% if (currentPage > 1) { %>
+                    <a href="/reports?page=<%= currentPage - 1 %><%= search ? '&search=' + search : '' %><%= statusFilter ? '&status=' + statusFilter : '' %>">← Trước</a>
+                <% } %>
+                
+                <% for (let i = 1; i <= totalPages; i++) { %>
+                    <% if (i === currentPage) { %>
+                        <span class="active"><%= i %></span>
+                    <% } else if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) { %>
+                        <a href="/reports?page=<%= i %><%= search ? '&search=' + search : '' %><%= statusFilter ? '&status=' + statusFilter : '' %>"><%= i %></a>
+                    <% } else if (i === currentPage - 3 || i === currentPage + 3) { %>
+                        <span>...</span>
+                    <% } %>
+                <% } %>
+                
+                <% if (currentPage < totalPages) { %>
+                    <a href="/reports?page=<%= currentPage + 1 %><%= search ? '&search=' + search : '' %><%= statusFilter ? '&status=' + statusFilter : '' %>">Sau →</a>
+                <% } %>
+            </div>
+        <% } %>
+    <% } %>
+</div>

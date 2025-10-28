@@ -1,0 +1,92 @@
+<% if (typeof success !=='undefined' ) { %>
+    <div class="alert alert-success">✅ Thao tác thành công!</div>
+    <% } %>
+
+        <div class="card">
+            <h2>👋 Chào mừng, <%= user.name %>!</h2>
+            <p style="margin: 20px 0; color: #666;">
+                Bạn đã đăng nhập thành công vào hệ thống quản lý báo cáo.
+                Đây là ứng dụng Node.js với PostgreSQL database riêng, sử dụng chung authentication từ Laravel.
+            </p>
+
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <a href="/reports" class="btn">📝 Xem danh sách báo cáo</a>
+                <a href="/reports/create" class="btn btn-success">➕ Tạo báo cáo mới</a>
+            </div>
+        </div>
+
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 30px;">
+            <div class="card" style="text-align: center;">
+                <h3 style="color: #667eea; font-size: 36px; margin-bottom: 10px;">
+                    <%= stats.total %>
+                </h3>
+                <p style="color: #666;">Tổng số báo cáo</p>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <h3 style="color: #28a745; font-size: 36px; margin-bottom: 10px;">
+                    <%= stats.completed %>
+                </h3>
+                <p style="color: #666;">Đã hoàn thành</p>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <h3 style="color: #17a2b8; font-size: 36px; margin-bottom: 10px;">
+                    <%= stats.pending %>
+                </h3>
+                <p style="color: #666;">Đang xử lý</p>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <h3 style="color: #ffc107; font-size: 36px; margin-bottom: 10px;">
+                    <%= stats.draft %>
+                </h3>
+                <p style="color: #666;">Nháp</p>
+            </div>
+        </div>
+
+        <% if (recentReports.length> 0) { %>
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">📋 Báo cáo gần đây</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% recentReports.forEach(report=> { %>
+                            <tr>
+                                <td>
+                                    <strong>
+                                        <%= report.title %>
+                                    </strong><br>
+                                    <small style="color: #666;">
+                                        <%= report.description ? report.description.substring(0, 50) +
+                                            (report.description.length> 50 ? '...' : '') : 'Không có mô tả' %>
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-<%= report.status %>">
+                                        <%= report.status==='draft' ? 'Nháp' : report.status==='pending' ? 'Đang xử lý'
+                                            : 'Hoàn thành' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <%= new Date(report.createdAt).toLocaleDateString('vi-VN') %>
+                                </td>
+                                <td>
+                                    <a href="/reports/<%= report.id %>" class="btn"
+                                        style="padding: 6px 12px; font-size: 12px;">Xem</a>
+                                </td>
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+                <a href="/reports" style="display: inline-block; margin-top: 10px;">Xem tất cả →</a>
+            </div>
+            <% } %>
